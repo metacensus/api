@@ -21,9 +21,6 @@ import (
 // ErrUnresolved if the provider knows no such work. Any other error means it
 // could not be reached, and the request creates nothing.
 type Resolver interface {
-	// Name is as Searcher.Name.
-	Name() string
-
 	Resolve(ctx context.Context, doi, pmid string) (*v1.Publication, error)
 }
 
@@ -82,15 +79,12 @@ func (h *Handlers) CreatePublication(ctx context.Context, req *v1.PublicationCre
 	return record, nil
 }
 
-// resolve is the record held under pmid, else doi, or else the provider's
-// answer, held for next time. A work the provider does not know is not held.
 func (h *Handlers) resolve(ctx context.Context, doi, pmid string) (*v1.Publication, error) {
-	provider := h.resolver.Name()
 	id := "doi:" + doi
 	if pmid != "" {
 		id = "pmid:" + pmid
 	}
-	held, err := h.heldRecords(ctx, provider, []string{id})
+	held, err := h.freshRecords(ctx, []string{id})
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +98,7 @@ func (h *Handlers) resolve(ctx context.Context, doi, pmid string) (*v1.Publicati
 	if err != nil {
 		return nil, unavailable("the bibliographic provider is unavailable", err)
 	}
-	if err := h.holdRecords(ctx, provider, []*v1.Publication{resolved}); err != nil {
+	if err := h.holdRecords(ctx, []*v1.Publication{resolved}); err != nil {
 		return nil, err
 	}
 	return resolved, nil

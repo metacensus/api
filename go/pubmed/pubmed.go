@@ -79,32 +79,23 @@ func New(cfg Config) *Client {
 	return &Client{cfg: cfg, base: strings.TrimSuffix(base, "/") + "/"}
 }
 
-// Name implements service.Resolver and service.Searcher.
-func (c *Client) Name() string { return "pubmed" }
-
 // Resolve implements service.Resolver. With a PMID it fetches that record and
 // ignores doi (the service checks the two agree); with only a DOI it searches
 // for it and keeps the record carrying exactly that DOI.
 func (c *Client) Resolve(ctx context.Context, doi, pmid string) (*v1.Publication, error) {
 	doi = normalizeDOI(doi)
 	pmid = strings.TrimSpace(pmid)
-	var pub *v1.Publication
-	var err error
 	switch {
 	case pmid != "":
-		pub, err = c.fetch(ctx, []string{pmid}, func(p *v1.Publication) bool { return p.GetPmid() == pmid })
+		return c.fetch(ctx, []string{pmid}, func(p *v1.Publication) bool { return p.GetPmid() == pmid })
 	case doi != "":
-		var ids []string
-		if ids, err = c.search(ctx, doi); err == nil {
-			pub, err = c.fetch(ctx, ids, func(p *v1.Publication) bool { return p.GetDoi() == doi })
+		ids, err := c.search(ctx, doi)
+		if err != nil {
+			return nil, err
 		}
-	default:
-		return nil, fmt.Errorf("pubmed: no DOI or PMID to resolve")
+		return c.fetch(ctx, ids, func(p *v1.Publication) bool { return p.GetDoi() == doi })
 	}
-	if err != nil {
-		return nil, err
-	}
-	return pub, nil
+	return nil, fmt.Errorf("pubmed: no DOI or PMID to resolve")
 }
 
 // Search implements service.Searcher: ESearch by relevance, each PMID as
