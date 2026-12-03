@@ -13,9 +13,6 @@ import (
 // are the backend's, as for Resolver. An error means the provider could not be
 // reached.
 type Searcher interface {
-	// Name keys what Answers holds of this provider's answers.
-	Name() string
-
 	// Search returns the ids ("pmid:<pmid>", "doi:<doi>") of at most max works
 	// matching term, best match first; no match is an empty slice.
 	Search(ctx context.Context, term string, max int) ([]string, error)
@@ -32,9 +29,6 @@ const maxHits = 100
 // maxTermBytes caps a search term, so a query fits a provider's GET URL.
 const maxTermBytes = 2000
 
-// ListHits answers a search from the answer Answers holds for the term while
-// fresh, else the provider; hitPublications answers each hit. Each hit carries
-// the topic's paper for it. Nothing is recorded on the topic.
 func (h *Handlers) ListHits(ctx context.Context, req *v1.HitListRequest) (*v1.HitList, error) {
 	// Collapsed, not folded: PubMed's AND, OR and NOT are case-sensitive.
 	term := strings.Join(strings.Fields(req.GetTerm()), " ")
@@ -50,13 +44,12 @@ func (h *Handlers) ListHits(ctx context.Context, req *v1.HitListRequest) (*v1.Hi
 	if h.searcher == nil {
 		return nil, unavailable("no bibliographic provider is configured", nil)
 	}
-	provider := h.searcher.Name()
-
-	answer, fresh, err := h.heldTerm(ctx, provider, term)
+	answer, err := h.freshTerm(ctx, term)
 	if err != nil {
 		return nil, err
 	}
-	if !fresh {
+	searched := answer == nil
+	if searched {
 		ids, err := h.searcher.Search(ctx, term, maxHits)
 		if err != nil {
 			return nil, unavailable("the bibliographic provider is unavailable", err)
@@ -64,15 +57,15 @@ func (h *Handlers) ListHits(ctx context.Context, req *v1.HitListRequest) (*v1.Hi
 		answer = &TermAnswer{IDs: ids, Searched: h.now()}
 	}
 
-	answered, pubs, err := h.hitPublications(ctx, provider, answer.IDs)
+	answered, pubs, err := h.hitPublications(ctx, answer.IDs)
 	if err != nil {
 		return nil, err
 	}
-	if !fresh && h.answers != nil {
+	if searched && h.answers != nil {
 		// Only the ids that answered, so a work with no record (a PubMed
 		// book) is not fetched again on every repeat.
 		answer.IDs = answered
-		if err := h.answers.PutTerm(ctx, provider, term, answer); err != nil {
+		if err := h.answers.PutTerm(ctx, term, answer); err != nil {
 			return nil, unavailable("stored provider answers are unavailable", err)
 		}
 	}
@@ -92,15 +85,18 @@ func (h *Handlers) ListHits(ctx context.Context, req *v1.HitListRequest) (*v1.Hi
 	return &v1.HitList{Items: hits, Searched: timestamppb.New(answer.Searched)}, nil
 }
 
-func (h *Handlers) heldTerm(ctx context.Context, provider, term string) (held *TermAnswer, fresh bool, _ error) {
+func (h *Handlers) freshTerm(ctx context.Context, term string) (*TermAnswer, error) {
 	if h.answers == nil {
-		return nil, false, nil
+		return nil, nil
 	}
-	a, err := h.answers.Term(ctx, provider, term)
+	a, err := h.answers.Term(ctx, term)
 	if err != nil {
-		return nil, false, unavailable("stored provider answers are unavailable", err)
+		return nil, unavailable("stored provider answers are unavailable", err)
 	}
-	return a, a != nil && h.now().Sub(a.Searched) < h.termTTL, nil
+	if a == nil || h.now().Sub(a.Searched) >= termTTL {
+		return nil, nil
+	}
+	return a, nil
 }
 
 // hitPublications answers ids in order, each from the first that holds it:
@@ -108,7 +104,7 @@ func (h *Handlers) heldTerm(ctx context.Context, provider, term string) (held *T
 // fetched or held record is answered as the stored publication holding its
 // other id, if one does. An id with no record is left out of both answered
 // and pubs.
-func (h *Handlers) hitPublications(ctx context.Context, provider string, ids []string) (answered []string, pubs []*v1.Publication, _ error) {
+func (h *Handlers) hitPublications(ctx context.Context, ids []string) (answered []string, pubs []*v1.Publication, _ error) {
 	byID := make(map[string]*v1.Publication, len(ids))
 	var unstored []string
 	for _, id := range ids {
@@ -123,7 +119,7 @@ func (h *Handlers) hitPublications(ctx context.Context, provider string, ids []s
 		}
 	}
 
-	held, err := h.heldRecords(ctx, provider, unstored)
+	held, err := h.freshRecords(ctx, unstored)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -138,7 +134,7 @@ func (h *Handlers) hitPublications(ctx context.Context, provider string, ids []s
 		if err != nil {
 			return nil, nil, unavailable("the bibliographic provider is unavailable", err)
 		}
-		if err := h.holdRecords(ctx, provider, fetched); err != nil {
+		if err := h.holdRecords(ctx, fetched); err != nil {
 			return nil, nil, err
 		}
 		for _, pub := range fetched {
@@ -181,26 +177,24 @@ func (h *Handlers) storedUnder(ctx context.Context, id string) (*v1.Publication,
 	return nil, nil
 }
 
-// heldRecords returns the fresh records Answers holds under ids, by id.
-func (h *Handlers) heldRecords(ctx context.Context, provider string, ids []string) (map[string]*v1.Publication, error) {
+func (h *Handlers) freshRecords(ctx context.Context, ids []string) (map[string]*v1.Publication, error) {
 	pubs := make(map[string]*v1.Publication, len(ids))
 	if h.answers == nil || len(ids) == 0 {
 		return pubs, nil
 	}
-	held, err := h.answers.Records(ctx, provider, ids)
+	held, err := h.answers.Records(ctx, ids)
 	if err != nil {
 		return nil, unavailable("stored provider answers are unavailable", err)
 	}
 	for id, r := range held {
-		if h.now().Sub(r.Fetched) < h.recordTTL {
+		if h.now().Sub(r.Fetched) < recordTTL {
 			pubs[id] = r.Publication
 		}
 	}
 	return pubs, nil
 }
 
-// holdRecords puts pubs in Answers under every id each carries.
-func (h *Handlers) holdRecords(ctx context.Context, provider string, pubs []*v1.Publication) error {
+func (h *Handlers) holdRecords(ctx context.Context, pubs []*v1.Publication) error {
 	if h.answers == nil || len(pubs) == 0 {
 		return nil
 	}
@@ -211,7 +205,7 @@ func (h *Handlers) holdRecords(ctx context.Context, provider string, pubs []*v1.
 			records[id] = &ProviderRecord{Publication: pub, Fetched: now}
 		}
 	}
-	if err := h.answers.PutRecords(ctx, provider, records); err != nil {
+	if err := h.answers.PutRecords(ctx, records); err != nil {
 		return unavailable("stored provider answers are unavailable", err)
 	}
 	return nil

@@ -23,8 +23,6 @@ type fakeSearcher struct {
 	fetched [][]string
 }
 
-func (f *fakeSearcher) Name() string { return "fake" }
-
 func (f *fakeSearcher) Search(_ context.Context, term string, max int) ([]string, error) {
 	f.terms, f.max = append(f.terms, term), max
 	ids := make([]string, len(f.works))
@@ -130,12 +128,10 @@ func TestRepeatedTermAsksTheProviderNothing(t *testing.T) {
 	}
 }
 
-// TestNewTermOfStoredWorksOnlySearches searches for a stored publication and
-// a work whose record is held.
 func TestNewTermOfStoredWorksOnlySearches(t *testing.T) {
 	ctx := context.Background()
 	a := NewMemoryAnswers()
-	a.PutRecords(ctx, "fake", map[string]*ProviderRecord{"pmid:" + ugt.GetPmid(): {Publication: ugt, Fetched: testNow}})
+	a.PutRecords(ctx, map[string]*ProviderRecord{"pmid:" + ugt.GetPmid(): {Publication: ugt, Fetched: testNow}})
 	s := &fakeSearcher{works: []*v1.Publication{dpyd, ugt}}
 	c := answering(t, s, a)
 	topicID := c.topic()
@@ -150,14 +146,11 @@ func TestNewTermOfStoredWorksOnlySearches(t *testing.T) {
 	}
 }
 
-// TestExpiredAnswersAreAskedAgain holds a term's answer and a work's record,
-// each fresh or expired, and checks the provider is asked for the expired
-// ones and its answer replaces them.
 func TestExpiredAnswersAreAskedAgain(t *testing.T) {
 	const term = "ugt"
 	id := "pmid:" + ugt.GetPmid()
 	revised := &v1.Publication{Doi: ugt.GetDoi(), Pmid: ugt.GetPmid(), Title: "UGT1A1, revised"}
-	fresh, termExpired, recordExpired := testNow.Add(-time.Hour), testNow.Add(-DefaultTermTTL), testNow.Add(-DefaultRecordTTL)
+	fresh, termExpired, recordExpired := testNow.Add(-time.Hour), testNow.Add(-termTTL), testNow.Add(-recordTTL)
 	for _, tt := range []struct {
 		name                    string
 		searched, fetched       time.Time
@@ -172,8 +165,8 @@ func TestExpiredAnswersAreAskedAgain(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			ctx := context.Background()
 			a := NewMemoryAnswers()
-			a.PutTerm(ctx, "fake", term, &TermAnswer{IDs: []string{id}, Searched: tt.searched})
-			a.PutRecords(ctx, "fake", map[string]*ProviderRecord{id: {Publication: ugt, Fetched: tt.fetched}})
+			a.PutTerm(ctx, term, &TermAnswer{IDs: []string{id}, Searched: tt.searched})
+			a.PutRecords(ctx, map[string]*ProviderRecord{id: {Publication: ugt, Fetched: tt.fetched}})
 			s := &fakeSearcher{works: []*v1.Publication{revised}}
 			c := answering(t, s, a)
 
@@ -187,18 +180,16 @@ func TestExpiredAnswersAreAskedAgain(t *testing.T) {
 			if items := got.GetItems(); len(items) != 1 || items[0].GetPublication().GetTitle() != tt.wantTitle {
 				t.Errorf("hits = %v, want %q", items, tt.wantTitle)
 			}
-			if held, _ := a.Term(ctx, "fake", term); !held.Searched.Equal(tt.wantSearched) {
+			if held, _ := a.Term(ctx, term); !held.Searched.Equal(tt.wantSearched) {
 				t.Errorf("held term searched %v, want %v", held.Searched, tt.wantSearched)
 			}
-			if held, _ := a.Records(ctx, "fake", []string{id}); held[id].Publication.GetTitle() != tt.wantTitle {
+			if held, _ := a.Records(ctx, []string{id}); held[id].Publication.GetTitle() != tt.wantTitle {
 				t.Errorf("held record %v, want %q", held[id].Publication, tt.wantTitle)
 			}
 		})
 	}
 }
 
-// TestPublicationFromAHeldRecord adds a hit to MetaCensus without asking the
-// resolver: the search held its record.
 func TestPublicationFromAHeldRecord(t *testing.T) {
 	res := &fakeResolver{}
 	c := signedUpWith(t, Config{Resolver: res, Searcher: &fakeSearcher{works: []*v1.Publication{ugt}}, Answers: NewMemoryAnswers()})

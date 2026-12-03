@@ -21,8 +21,6 @@ type fakeResolver struct {
 	asked int
 }
 
-func (f *fakeResolver) Name() string { return "fake" }
-
 func (f *fakeResolver) Resolve(_ context.Context, doi, pmid string) (*v1.Publication, error) {
 	f.asked++
 	if f.err != nil {
