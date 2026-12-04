@@ -81,6 +81,10 @@ type Config struct {
 	// search answers 503. pubmed.Client is both.
 	Searcher Searcher
 
+	// Answers is optional: without it, every search, and every lookup no
+	// stored publication answers, goes to the provider.
+	Answers Answers
+
 	// InsecureCookies drops the Secure attribute from the refresh cookie so it
 	// round-trips over plain http. For tests only; never set in production.
 	InsecureCookies bool
@@ -102,6 +106,7 @@ type Handlers struct {
 	store        store.Store
 	resolver     Resolver
 	searcher     Searcher
+	answers      Answers
 	sessions     auth.Sessions
 	now          func() time.Time
 	bcryptCost   int
@@ -153,6 +158,7 @@ func New(cfg Config) *Handlers {
 		store:        cfg.Store,
 		resolver:     cfg.Resolver,
 		searcher:     cfg.Searcher,
+		answers:      cfg.Answers,
 		sessions:     sessions,
 		now:          now,
 		bcryptCost:   cost,
