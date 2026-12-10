@@ -189,7 +189,7 @@ jobs:
         env:
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
-          module="github.com/metacensus/api@${TAG}"
+          module="github.com/metacensus/library-api@${TAG}"
           echo "Requesting $module from proxy.golang.org"
           for i in 1 2 3 4 5; do
             if GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod \
@@ -263,14 +263,14 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           at_most() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]; }
-          current=$(go list -m -f '{{.Version}}' github.com/metacensus/api)
+          current=$(go list -m -f '{{.Version}}' github.com/metacensus/library-api)
           newest=$current
           bump=true
           if at_most "$TAG" "$current"; then
             bump=false
           else
             for open in $(gh pr list --state open --json headRefName \
-                -q '.[].headRefName | select(startswith("deps/api-")) | ltrimstr("deps/api-")'); do
+                -q '.[].headRefName | select(startswith("deps/library-api-v")) | ltrimstr("deps/library-api-")'); do
               if [ "$open" != "$TAG" ] && at_most "$TAG" "$open"; then
                 bump=false
                 newest=$open
@@ -278,7 +278,7 @@ jobs:
             done
           fi
           if [ "$bump" = false ]; then
-            echo "metacensus/api $TAG is not newer than $newest; nothing to do."
+            echo "metacensus/library-api $TAG is not newer than $newest; nothing to do."
           fi
           echo "bump=$bump" >> "$GITHUB_OUTPUT"
 
@@ -289,14 +289,14 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            if go get "github.com/metacensus/api@$TAG"; then
+            if go get "github.com/metacensus/library-api@$TAG"; then
               go mod tidy
               exit 0
             fi
             echo "not resolvable yet; retrying in 30s ($i/10)"
             sleep 30
           done
-          echo "::error::github.com/metacensus/api@$TAG never resolved"
+          echo "::error::github.com/metacensus/library-api@$TAG never resolved"
           exit 1
 
       - name: Open the pull request and enable auto-merge
@@ -306,26 +306,26 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
           SLUG: ${{ steps.app.outputs.app-slug }}
         run: |
-          branch="deps/api-$TAG"
+          branch="deps/library-api-$TAG"
           id="$(gh api "/users/${SLUG}[bot]" --jq .id)"
           git config user.name "${SLUG}[bot]"
           git config user.email "${id}+${SLUG}[bot]@users.noreply.github.com"
 
           git switch -c "$branch"
-          git commit -am "Bump metacensus/api to $TAG."
+          git commit -am "Bump metacensus/library-api to $TAG."
           # Forced: a re-run rebuilds the bump on today's main.
           git push --force origin "$branch"
 
           pr=$(gh pr list --head "$branch" --state open --json number -q '.[0].number')
           if [ -z "$pr" ]; then
             gh pr create --base main --head "$branch" \
-              --title "Bump metacensus/api to $TAG" \
-              --body "Opened by metacensus/api's release ([notes](https://github.com/metacensus/api/releases/tag/$TAG)). It merges itself once CI passes; if CI fails, it waits for a person."
+              --title "Bump metacensus/library-api to $TAG" \
+              --body "Opened by metacensus/library-api's release ([notes](https://github.com/metacensus/library-api/releases/tag/$TAG)). It merges itself once CI passes; if CI fails, it waits for a person."
             pr=$(gh pr list --head "$branch" --state open --json number -q '.[0].number')
           fi
 
           for old in $(gh pr list --state open --json headRefName \
-              -q '.[].headRefName | select(startswith("deps/api-"))'); do
+              -q '.[].headRefName | select(startswith("deps/library-api-v"))'); do
             if [ "$old" != "$branch" ]; then
               gh pr close "$old" --delete-branch --comment "Superseded by #$pr."
             fi

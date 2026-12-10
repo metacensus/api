@@ -2,7 +2,7 @@
 
 Every request and response under `/metacensus/api/v1`, defined once in `.proto` and generated into Go and TypeScript — types, a route manifest, a Go server and a TypeScript client, and the signing chain. The public, unauthenticated surface (`/metacensus/public`) is library-api-public: the Go module `github.com/metacensus/library-api-public` and the npm package [`@metacensus/library-api-public`](https://www.npmjs.com/package/@metacensus/library-api-public).
 
-**Consumers pin a release of the Go module or the npm package**, so a change here ends with a release and a bump in each. Not production-ready ([#87](https://github.com/metacensus/api/issues/87)).
+**Consumers pin a release of the Go module or the npm package**, so a change here ends with a release and a bump in each. Not production-ready ([#87](https://github.com/metacensus/library-api/issues/87)).
 
 Policy and rationale for changing the contract — compatibility, versioning, dependencies, the toolchain, releasing — are in [AGENTS.md](AGENTS.md).
 
@@ -52,7 +52,7 @@ Two more facts reach the schema. **Every id the path binds is inside the signed 
 
 **Verification happens behind persistence, not at the API edge** — the signature travels in the body so it reaches the store intact; `Runtime.VerifyBody` and the `X-Signature` header are gone. **Authorship binds to the key, resolved below the store seam**: `signerId` is gone from the wire, since it is `keyId`'s owner, not a client claim; the service fast-fails only that a caller is present and that a vote's `user_id` is the caller. **Ordering uses `recorded` (the server's observation), never `time` (the participant's claim)**, or a participant could order their own writes. A stored record carries an `institutional_signature` and reserves the field after it, so the next signature layer is a pure addition (`TestSignedRecordsReserveTheNextField`).
 
-**`ts/test/wire.test.mjs` pins the wire and the cross-language chain:** protojson and ts-proto must emit the same document, and a signature Go makes must verify in TypeScript — the DER assertion Go writes, TypeScript recomputes the challenge for and verifies. Cross-language signing across the full write path is not tested ([#31](https://github.com/metacensus/api/issues/31)); the signing module's own behaviour is unit-tested in `ts/test/signing.test.mjs`. How to sign in each language is in [ts/README.md](ts/README.md), "Signing", and the [`go/signing`](go/signing/signing.go) package comment.
+**`ts/test/wire.test.mjs` pins the wire and the cross-language chain:** protojson and ts-proto must emit the same document, and a signature Go makes must verify in TypeScript — the DER assertion Go writes, TypeScript recomputes the challenge for and verifies. Cross-language signing across the full write path is not tested ([#31](https://github.com/metacensus/library-api/issues/31)); the signing module's own behaviour is unit-tested in `ts/test/signing.test.mjs`. How to sign in each language is in [ts/README.md](ts/README.md), "Signing", and the [`go/signing`](go/signing/signing.go) package comment.
 
 ## JSON is the wire
 
@@ -94,30 +94,30 @@ scripts/          version.sh, which make release uses to mint tags
 
 | | Holds | May require | Imported by |
 |---|---|---|---|
-| `github.com/metacensus/api` | the contract | little, each addition weighed | consumers |
-| `github.com/metacensus/api/routegen` | generation and its tests | anything — chi, buf, protoc-gen-go | nobody, ever |
+| `github.com/metacensus/library-api` | the contract | little, each addition weighed | consumers |
+| `github.com/metacensus/library-api/routegen` | generation and its tests | anything — chi, buf, protoc-gen-go | nobody, ever |
 
-The split has one reason: a `tool` directive is a real module requirement, so buf's ~90 transitive requirements and chi would land on every consumer. Both are generation, so both live in module 2, which is `replace`d onto the working tree. **The Go packages sit under `go/`** (imports read `github.com/metacensus/api/go/metacensus/v1`) and **`go.mod` is at the repository root** — both one-way doors once a tag exists, both explained in [AGENTS.md](AGENTS.md).
+The split has one reason: a `tool` directive is a real module requirement, so buf's ~90 transitive requirements and chi would land on every consumer. Both are generation, so both live in module 2, which is `replace`d onto the working tree. **The Go packages sit under `go/`** (imports read `github.com/metacensus/library-api/go/metacensus/v1`) and **`go.mod` is at the repository root** — both one-way doors once a tag exists, both explained in [AGENTS.md](AGENTS.md).
 
 ## Consuming it
 
 ```bash
-go get github.com/metacensus/api          # import github.com/metacensus/api/go/...
-npm install @metacensus/api               # types, route manifest, a client
+go get github.com/metacensus/library-api          # import github.com/metacensus/library-api/go/...
+npm install @metacensus/library-api               # types, route manifest, a client
 ```
 
 ```go
-import v1 "github.com/metacensus/api/go/metacensus/v1" // the contract
-import "github.com/metacensus/api/go/server/routes"    // the route table
-import "github.com/metacensus/api/go/signing"          // the signing chain
+import v1 "github.com/metacensus/library-api/go/metacensus/v1" // the contract
+import "github.com/metacensus/library-api/go/server/routes"    // the route table
+import "github.com/metacensus/library-api/go/signing"          // the signing chain
 ```
 
 ```ts
-import type { Topic } from "@metacensus/api";   // the contract
-import { sign } from "@metacensus/api/signing"; // the signing chain
+import type { Topic } from "@metacensus/library-api";   // the contract
+import { sign } from "@metacensus/library-api/signing"; // the signing chain
 ```
 
-**`@metacensus/api/signing` is an entry point of its own**, so a consumer who only wants `Topic` needn't resolve a pile of WebCrypto; `check-entry-points.mjs` derives the set from `package.json`. Go's packages are separate already. A consumer's Go must satisfy the `go` directive in the root `go.mod`. Client usage is in [ts/README.md](ts/README.md).
+**`@metacensus/library-api/signing` is an entry point of its own**, so a consumer who only wants `Topic` needn't resolve a pile of WebCrypto; `check-entry-points.mjs` derives the set from `package.json`. Go's packages are separate already. A consumer's Go must satisfy the `go` directive in the root `go.mod`. Client usage is in [ts/README.md](ts/README.md).
 
 ## Working on it
 
@@ -173,7 +173,7 @@ The same walk writes `ts/src/client.ts`: a **batteries-included** `Client`. Cons
 - **Non-interactive participant signing has no story.** A passkey assertion needs a user gesture and a browser authenticator, so curl, CI and any headless *participant* cannot produce one — deliberately (see "The signing chain"). The institutional layer is headless by design; a headless participant would need a different enrolled key type, which nothing defines.
 - **The browser passkey ceremony lives in the consumer.** `go/signing` and `ts/src/signing.ts` expose the format primitives — build the digest, verify an assertion, sign headless — but `navigator.credentials.create()/get()` is the consumer's. The generated TypeScript client's `Signer` is the seam it plugs into.
 - **Session storage, not session design.** The token model is now settled — short-lived opaque access tokens, long-lived rotating refresh tokens, an `HttpOnly` refresh cookie (see `go/auth`). What is still a placeholder is where that state lives: `MemorySessions` holds it in one process's memory, so a restart forgets every session and nothing is shared across replicas. Two deployment choices ride with it and belong to whoever operates the API, not to this contract: the credentialed-CORS configuration the browser posture needs, and whether the refresh cookie is set here or by a reverse proxy the adapter relocates to.
-- **Should the client be split out?** `sideEffects: false` already lets a bundler drop it, so it is not urgent. A query field at its zero value is left out of the query string, which the server reads as that zero value. Refs [#4](https://github.com/metacensus/api/issues/4).
+- **Should the client be split out?** `sideEffects: false` already lets a bundler drop it, so it is not urgent. A query field at its zero value is left out of the query string, which the server reads as that zero value. Refs [#4](https://github.com/metacensus/library-api/issues/4).
 - **Cross-language wire agreement is checked for the shapes the contract has, not the ones it could grow** — a 64-bit integer, a map, a `oneof` are untested, so the pairing in `proto/buf.gen.yaml` is only checked where a route exercises it.
 
 ## License

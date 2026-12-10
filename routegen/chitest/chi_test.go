@@ -18,9 +18,9 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
-	v1 "github.com/metacensus/api/go/metacensus/v1"
-	"github.com/metacensus/api/go/server"
-	"github.com/metacensus/api/go/server/routes"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
+	"github.com/metacensus/library-api/go/server"
+	"github.com/metacensus/library-api/go/server/routes"
 )
 
 // topics records the id it was bound with, which is the whole question here.

@@ -14,10 +14,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/metacensus/api/routegen/internal/clientgen"
-	"github.com/metacensus/api/routegen/internal/manifestgen"
-	"github.com/metacensus/api/routegen/internal/model"
-	"github.com/metacensus/api/routegen/internal/servergen"
+	"github.com/metacensus/library-api/routegen/internal/clientgen"
+	"github.com/metacensus/library-api/routegen/internal/manifestgen"
+	"github.com/metacensus/library-api/routegen/internal/model"
+	"github.com/metacensus/library-api/routegen/internal/servergen"
 )
 
 // Output paths are relative to the repository root, which is where the
@@ -38,7 +38,7 @@ func main() {
 
 // contractModule is the module line of the repository root's go.mod — not
 // this module's, which sits one directory below it.
-const contractModule = "module github.com/metacensus/api"
+const contractModule = "module github.com/metacensus/library-api"
 
 // chdirRoot finds the repository root and moves there, because every output
 // path is relative to it. It walks up checking the module line rather than

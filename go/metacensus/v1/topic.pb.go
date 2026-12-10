@@ -588,7 +588,7 @@ const file_metacensus_v1_topic_proto_rawDesc = "" +
 	"\bGetTopic\x12\x1e.metacensus.v1.TopicGetRequest\x1a\x1a.metacensus.v1.TopicSigned\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/topic/{topic_id}\x12_\n" +
 	"\vCreateTopic\x12!.metacensus.v1.TopicCreateRequest\x1a\x1a.metacensus.v1.TopicSigned\"\x11\x82\xd3\xe4\x93\x02\v:\x01*\"\x06/topic\x12l\n" +
 	"\vListMembers\x12 .metacensus.v1.MemberListRequest\x1a\x19.metacensus.v1.MemberList\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/topic/{topic_id}/member\x12o\n" +
-	"\tGetMember\x12\x1f.metacensus.v1.MemberGetRequest\x1a\x15.metacensus.v1.Member\"*\x82\xd3\xe4\x93\x02$\x12\"/topic/{topic_id}/member/{user_id}B9Z7github.com/metacensus/api/go/metacensus/v1;metacensusv1b\x06proto3"
+	"\tGetMember\x12\x1f.metacensus.v1.MemberGetRequest\x1a\x15.metacensus.v1.Member\"*\x82\xd3\xe4\x93\x02$\x12\"/topic/{topic_id}/member/{user_id}BAZ?github.com/metacensus/library-api/go/metacensus/v1;metacensusv1b\x06proto3"
 
 var (
 	file_metacensus_v1_topic_proto_rawDescOnce sync.Once

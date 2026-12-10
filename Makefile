@@ -149,8 +149,8 @@ release:
 	else \
 		DRY=false; \
 		echo "About to release $$TAG at $$SHA."; \
-		echo "That publishes @metacensus/api@$$VERSION to public npm and"; \
-		echo "github.com/metacensus/api@$$TAG to proxy.golang.org."; \
+		echo "That publishes @metacensus/library-api@$$VERSION to public npm and"; \
+		echo "github.com/metacensus/library-api@$$TAG to proxy.golang.org."; \
 		echo "Neither can be withdrawn: npm unpublish is limited to 72 hours and"; \
 		echo "the Go module proxy is an immutable cache. Deleting the tag is not"; \
 		echo "enough — that version stays served."; \

@@ -513,7 +513,7 @@ const file_metacensus_v1_publication_proto_rawDesc = "" +
 	"\x11PublicationRoutes\x12y\n" +
 	"\x0eGetPublication\x12$.metacensus.v1.PublicationGetRequest\x1a\x1a.metacensus.v1.Publication\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/publication/{publication_id}\x12q\n" +
 	"\x11CreatePublication\x12'.metacensus.v1.PublicationCreateRequest\x1a\x1a.metacensus.v1.Publication\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/publication\x12`\n" +
-	"\bListHits\x12\x1d.metacensus.v1.HitListRequest\x1a\x16.metacensus.v1.HitList\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/topic/{topic_id}/hitB9Z7github.com/metacensus/api/go/metacensus/v1;metacensusv1b\x06proto3"
+	"\bListHits\x12\x1d.metacensus.v1.HitListRequest\x1a\x16.metacensus.v1.HitList\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/topic/{topic_id}/hitBAZ?github.com/metacensus/library-api/go/metacensus/v1;metacensusv1b\x06proto3"
 
 var (
 	file_metacensus_v1_publication_proto_rawDescOnce sync.Once

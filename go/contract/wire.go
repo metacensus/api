@@ -1,6 +1,6 @@
 // Package contract carries the wire encoding for the MetaCensus API contract.
 //
-// The generated types are in github.com/metacensus/api/go/metacensus/v1.
+// The generated types are in github.com/metacensus/library-api/go/metacensus/v1.
 // Marshal them with these options, never with encoding/json: see README.md.
 package contract
 

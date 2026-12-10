@@ -3,7 +3,7 @@ package service
 import (
 	"context"
 
-	v1 "github.com/metacensus/api/go/metacensus/v1"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
 )
 
 func (h *Handlers) ListUsers(ctx context.Context, _ *v1.UserListRequest) (*v1.UserList, error) {

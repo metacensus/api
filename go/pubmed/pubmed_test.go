@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	v1 "github.com/metacensus/api/go/metacensus/v1"
-	"github.com/metacensus/api/go/service"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
+	"github.com/metacensus/library-api/go/service"
 	"google.golang.org/protobuf/proto"
 )
 

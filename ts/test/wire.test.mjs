@@ -9,7 +9,7 @@
 // exact keys a signature would cover are what these assertions see.
 //
 // TypeScript signing with Go verifying, and the write path, are not covered
-// here: https://github.com/metacensus/api/issues/31. The signing module's own
+// here: https://github.com/metacensus/library-api/issues/31. The signing module's own
 // behaviour is unit-tested in signing.test.mjs.
 //
 // The server is routegen/wireserver, compiled to a temporary directory and run;

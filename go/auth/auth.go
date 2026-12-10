@@ -35,7 +35,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/metacensus/api/go/server"
+	"github.com/metacensus/library-api/go/server"
 )
 
 // Tokens is one freshly minted access+refresh pair and the access token's

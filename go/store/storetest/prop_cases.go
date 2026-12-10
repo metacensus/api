@@ -1,7 +1,7 @@
 package storetest
 
 import (
-	"github.com/metacensus/api/go/store"
+	"github.com/metacensus/library-api/go/store"
 	"google.golang.org/protobuf/proto"
 )
 

@@ -6,7 +6,7 @@ package metacensus.v1;
 import "google/api/annotations.proto";
 import "metacensus/v1/common.proto";
 
-option go_package = "github.com/metacensus/api/go/metacensus/v1;metacensusv1";
+option go_package = "github.com/metacensus/library-api/go/metacensus/v1;metacensusv1";
 
 // Login, Refresh and Logout carry no user signature — none moves content a
 // participant could vouch for. See `unsignedWrites` in

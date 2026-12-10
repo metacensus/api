@@ -25,7 +25,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          path: api
+          path: library-api
           # The change check below diffs against the base.
           fetch-depth: 0
 
@@ -33,7 +33,7 @@ jobs:
       # reads as pending, and blocks the merge.
       - name: Check whether the Go module changed
         id: changed
-        working-directory: api
+        working-directory: library-api
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
@@ -62,10 +62,10 @@ jobs:
         if: steps.changed.outputs.go == 'true'
         working-directory: chain
         run: |
-          go mod edit -replace "github.com/metacensus/api=$GITHUB_WORKSPACE/api"
+          go mod edit -replace "github.com/metacensus/library-api=$GITHUB_WORKSPACE/library-api"
           {
             echo "service-api-chain at metacensus/service-api-chain@$(git rev-parse HEAD),"
-            echo "built against metacensus/api@$(git -C ../api rev-parse HEAD)."
+            echo "built against metacensus/library-api@$(git -C ../library-api rev-parse HEAD)."
           } >> "$GITHUB_STEP_SUMMARY"
 
       # Its own step, so a registry failure isn't read as a test timeout; as chain's CI does.

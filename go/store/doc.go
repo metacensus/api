@@ -2,7 +2,7 @@
 // the shared server layer calls and every persistence backend implements. Every
 // implementation runs go/store/storetest to prove it honours this contract.
 //
-// The seam lives here, in metacensus/api, beside go/server and go/signing,
+// The seam lives here, in metacensus/library-api, beside go/server and go/signing,
 // because it is defined entirely in terms of the contract types and shares
 // their compatibility story; a separate repo would split the interface from the
 // messages it is written in. See Store for the rules that fix its shape.

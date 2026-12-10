@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/metacensus/api/internal/protoscan"
+	"github.com/metacensus/library-api/internal/protoscan"
 	"google.golang.org/genproto/googleapis/api/annotations"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -21,7 +21,7 @@ import (
 
 	// Registers each contract package's descriptors into protoregistry, which
 	// every walk below reads; CheckPackages fails when one registers nothing.
-	_ "github.com/metacensus/api/go/metacensus/v1"
+	_ "github.com/metacensus/library-api/go/metacensus/v1"
 )
 
 // protoDir holds the .proto sources, relative to the repository root.
@@ -60,7 +60,7 @@ var Packages = []Package{
 	{
 		Proto:    "metacensus.v1",
 		Prefix:   "/metacensus/api/v1",
-		GoImport: "github.com/metacensus/api/go/metacensus/v1",
+		GoImport: "github.com/metacensus/library-api/go/metacensus/v1",
 		GoAlias:  "v1",
 		GoConst:  "Prefix",
 		TSConst:  "apiPrefix",

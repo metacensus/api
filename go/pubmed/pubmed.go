@@ -19,8 +19,8 @@ import (
 	"net/url"
 	"strings"
 
-	v1 "github.com/metacensus/api/go/metacensus/v1"
-	"github.com/metacensus/api/go/service"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
+	"github.com/metacensus/library-api/go/service"
 )
 
 // DefaultBaseURL is NCBI's E-utilities endpoint.

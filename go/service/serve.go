@@ -10,8 +10,8 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/metacensus/api/go/server"
-	"github.com/metacensus/api/go/server/routes"
+	"github.com/metacensus/library-api/go/server"
+	"github.com/metacensus/library-api/go/server/routes"
 )
 
 const shutdownGrace = 10 * time.Second

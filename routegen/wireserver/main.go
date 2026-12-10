@@ -22,10 +22,10 @@ import (
 	"os"
 	"time"
 
-	v1 "github.com/metacensus/api/go/metacensus/v1"
-	"github.com/metacensus/api/go/server"
-	"github.com/metacensus/api/go/server/routes"
-	"github.com/metacensus/api/go/signing"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
+	"github.com/metacensus/library-api/go/server"
+	"github.com/metacensus/library-api/go/server/routes"
+	"github.com/metacensus/library-api/go/signing"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

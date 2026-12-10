@@ -411,7 +411,7 @@ const file_metacensus_v1_paper_proto_rawDesc = "" +
 	"\n" +
 	"ListPapers\x12\x1f.metacensus.v1.PaperListRequest\x1a\x18.metacensus.v1.PaperList\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/topic/{topic_id}/paper\x12r\n" +
 	"\bGetPaper\x12\x1e.metacensus.v1.PaperGetRequest\x1a\x1a.metacensus.v1.PaperSigned\"*\x82\xd3\xe4\x93\x02$\x12\"/topic/{topic_id}/paper/{paper_id}\x12p\n" +
-	"\vCreatePaper\x12!.metacensus.v1.PaperCreateRequest\x1a\x1a.metacensus.v1.PaperSigned\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/topic/{topic_id}/paperB9Z7github.com/metacensus/api/go/metacensus/v1;metacensusv1b\x06proto3"
+	"\vCreatePaper\x12!.metacensus.v1.PaperCreateRequest\x1a\x1a.metacensus.v1.PaperSigned\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/topic/{topic_id}/paperBAZ?github.com/metacensus/library-api/go/metacensus/v1;metacensusv1b\x06proto3"
 
 var (
 	file_metacensus_v1_paper_proto_rawDescOnce sync.Once

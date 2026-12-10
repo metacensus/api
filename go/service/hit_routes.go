@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	v1 "github.com/metacensus/api/go/metacensus/v1"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
 )
 
 // Searcher searches the bibliographic provider (PubMed): the key, rate

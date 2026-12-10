@@ -33,9 +33,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/metacensus/api/go/auth"
-	"github.com/metacensus/api/go/server"
-	"github.com/metacensus/api/go/store"
+	"github.com/metacensus/library-api/go/auth"
+	"github.com/metacensus/library-api/go/server"
+	"github.com/metacensus/library-api/go/store"
 	"golang.org/x/crypto/bcrypt"
 )
 
