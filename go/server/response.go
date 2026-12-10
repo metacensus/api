@@ -4,7 +4,7 @@ import (
 	"errors"
 	"net/http"
 
-	contract "github.com/metacensus/api/go/contract"
+	contract "github.com/metacensus/library-api/go/contract"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/structpb"
 )

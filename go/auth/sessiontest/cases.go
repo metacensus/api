@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/metacensus/api/go/auth"
+	"github.com/metacensus/library-api/go/auth"
 )
 
 type sessionsCase struct {

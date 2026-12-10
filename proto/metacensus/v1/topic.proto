@@ -7,7 +7,7 @@ import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "metacensus/v1/common.proto";
 
-option go_package = "github.com/metacensus/api/go/metacensus/v1;metacensusv1";
+option go_package = "github.com/metacensus/library-api/go/metacensus/v1;metacensusv1";
 
 service TopicRoutes {
   rpc ListTopics(TopicListRequest) returns (TopicList) {

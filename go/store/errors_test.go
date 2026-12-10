@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/metacensus/api/go/store"
+	"github.com/metacensus/library-api/go/store"
 )
 
 // A bare Kind is an error, and a wrapped one still answers errors.Is for both

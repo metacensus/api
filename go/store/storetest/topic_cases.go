@@ -3,7 +3,7 @@ package storetest
 import (
 	"time"
 
-	"github.com/metacensus/api/go/store"
+	"github.com/metacensus/library-api/go/store"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

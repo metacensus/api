@@ -6,7 +6,7 @@ import (
 	"context"
 	"net/http"
 
-	v1 "github.com/metacensus/api/go/metacensus/v1"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
 )
 
 // AuthRoutes is what an implementation of the AuthRoutes service provides.

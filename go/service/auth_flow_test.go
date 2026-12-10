@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	contract "github.com/metacensus/api/go/contract"
-	v1 "github.com/metacensus/api/go/metacensus/v1"
-	"github.com/metacensus/api/go/server/routes"
+	contract "github.com/metacensus/library-api/go/contract"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
+	"github.com/metacensus/library-api/go/server/routes"
 	"google.golang.org/protobuf/proto"
 )
 

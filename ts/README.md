@@ -1,4 +1,4 @@
-# @metacensus/api
+# @metacensus/library-api
 
 TypeScript interfaces for the MetaCensus API contract — every request and
 response under `/metacensus/api/v1`, generated from the `.proto` sources that
@@ -10,11 +10,11 @@ batteries-included client, and the signing chain. How dependencies
 are weighed is in the repository's AGENTS.md, under "Dependencies".
 
 ```bash
-npm install @metacensus/api
+npm install @metacensus/library-api
 ```
 
 ```ts
-import { Client, ApiError, type Signer } from "@metacensus/api";
+import { Client, ApiError, type Signer } from "@metacensus/library-api";
 
 const client = new Client({ baseUrl: "https://api.example.com", signer });
 await client.login({ email, password });          // token stored internally
@@ -62,7 +62,7 @@ against the signer's `time`, or re-checking the assertion — each signed-envelo
 read has a **`getXSigned`** twin that returns the raw envelope:
 
 ```ts
-import { verifyUser, participantPolicy } from "@metacensus/api/signing";
+import { verifyUser, participantPolicy } from "@metacensus/library-api/signing";
 
 const signed = await client.getTopicSigned({ topicId }); // { id, recorded, content, interpretation, userSignature }
 const pub = await resolveEnrolledKey(signed.userSignature.keyId); // your key directory
@@ -84,7 +84,7 @@ because a passkey's key is non-extractable in the authenticator.
 ```ts
 import {
   interpretation, signingTime, userChallenge, keyId, participantPolicy,
-} from "@metacensus/api/signing";
+} from "@metacensus/library-api/signing";
 
 const signer: Signer = async (content, contentType) => {
   const interp = interpretation(contentType); // { spec, contentType } — the client names contentType
@@ -156,13 +156,13 @@ trip.
 Every write carries a `content` message, an `interpretation`, and a
 `userSignature` over both. A session token says who is connected; the signature says who authored the record, and the API server does
 not check it — it is verified by the persistence layer, behind the edge.
-`@metacensus/api/signing` is what your `Signer` uses, and what a verifier calls:
+`@metacensus/library-api/signing` is what your `Signer` uses, and what a verifier calls:
 
 ```ts
 import {
   SPEC, interpretation, userChallenge, assert, verifyUser,
   authenticatorData, participantPolicy, keyId, generateKeyPair, FLAG_UP, FLAG_UV,
-} from "@metacensus/api/signing";
+} from "@metacensus/library-api/signing";
 
 const { privateKey, publicKey } = await generateKeyPair(); // ECDSA P-256 (ES256)
 ```
@@ -184,4 +184,4 @@ The wire format is JSON, not protobuf binary. Field names are `lowerCamelCase`
 on the wire, enum values are PascalCase, and all ids are strings.
 
 Source, the derivation of every field, and the Go module:
-<https://github.com/metacensus/api>
+<https://github.com/metacensus/library-api>

@@ -8,7 +8,7 @@
 // protoc-gen-go as `tool` dependencies. A `tool` directive is a real module
 // requirement, and buf drags ~90 transitive ones — the Docker CLI,
 // quic-go, the whole buf server graph. That graph must never land on
-// github.com/metacensus/api, the contract, which consumers import and whose
+// github.com/metacensus/library-api, the contract, which consumers import and whose
 // own dependencies are weighed one at a time (see its README, "Dependencies").
 // That is the whole reason for the split, and it is one reason, which is why
 // there is one module here and not two: a conformance test that imports chi
@@ -31,11 +31,11 @@
 //
 // The replace is what keeps the tests honest — they run against the working
 // tree, not against a published version.
-module github.com/metacensus/api/routegen
+module github.com/metacensus/library-api/routegen
 
 go 1.27.4
 
-replace github.com/metacensus/api => ../
+replace github.com/metacensus/library-api => ../
 
 tool (
 	github.com/bufbuild/buf/cmd/buf
@@ -44,7 +44,7 @@ tool (
 
 require (
 	github.com/go-chi/chi/v5 v5.4.0
-	github.com/metacensus/api v0.0.0-00010101000000-000000000000
+	github.com/metacensus/library-api v0.0.0-00010101000000-000000000000
 	google.golang.org/genproto/googleapis/api v0.0.0-20260803160001-6ac0973c030d
 	google.golang.org/protobuf v1.36.11
 )

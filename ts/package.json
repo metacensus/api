@@ -1,5 +1,5 @@
 {
-  "name": "@metacensus/api",
+  "name": "@metacensus/library-api",
   "version": "0.0.0",
   "description": "TypeScript for the MetaCensus API contract (/metacensus/api/v1): generated types, a route manifest, a typed client, and the signing chain. The public surface is @metacensus/library-api-public.",
   "license": "BSD-3-Clause",
@@ -27,12 +27,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/metacensus/api.git",
+    "url": "git+https://github.com/metacensus/library-api.git",
     "directory": "ts"
   },
-  "homepage": "https://github.com/metacensus/api#readme",
+  "homepage": "https://github.com/metacensus/library-api#readme",
   "bugs": {
-    "url": "https://github.com/metacensus/api/issues"
+    "url": "https://github.com/metacensus/library-api/issues"
   },
   "publishConfig": {
     "access": "public"

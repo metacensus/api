@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/metacensus/api/go/signing"
-	"github.com/metacensus/api/go/store"
-	"github.com/metacensus/api/internal/memstore"
+	"github.com/metacensus/library-api/go/signing"
+	"github.com/metacensus/library-api/go/store"
+	"github.com/metacensus/library-api/internal/memstore"
 )
 
 // The suite proves itself on the in-memory store four ways. Fresh and shared

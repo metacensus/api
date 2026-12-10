@@ -3,7 +3,7 @@ package store
 import (
 	"context"
 
-	v1 "github.com/metacensus/api/go/metacensus/v1"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
 )
 
 // Store is the seam between the shared API layer and whichever backend holds

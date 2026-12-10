@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/metacensus/api/go/server/routes"
+	"github.com/metacensus/library-api/go/server/routes"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protodesc"
 	"google.golang.org/protobuf/reflect/protoreflect"

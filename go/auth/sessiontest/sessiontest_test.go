@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/metacensus/api/go/auth"
+	"github.com/metacensus/library-api/go/auth"
 )
 
 // The suite proves itself on MemorySessions both ways: fresh and shared show

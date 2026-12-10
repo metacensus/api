@@ -1,4 +1,4 @@
-module github.com/metacensus/api
+module github.com/metacensus/library-api
 
 go 1.27.4
 

@@ -45,8 +45,8 @@ import (
 	"fmt"
 	"slices"
 
-	contract "github.com/metacensus/api/go/contract"
-	v1 "github.com/metacensus/api/go/metacensus/v1"
+	contract "github.com/metacensus/library-api/go/contract"
+	v1 "github.com/metacensus/library-api/go/metacensus/v1"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

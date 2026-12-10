@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/metacensus/api/go/server/routes"
-	"github.com/metacensus/api/go/store"
+	"github.com/metacensus/library-api/go/server/routes"
+	"github.com/metacensus/library-api/go/store"
 )
 
 type panickingStore struct{ store.Store }
