@@ -121,10 +121,13 @@ type Store interface {
 	// stand.
 	SetVote(ctx context.Context, callerID string, record *v1.VoteSigned) error
 
-	// ListVotes returns every vote on one prop — the only way to read votes;
-	// there is no GetVote, because a vote is addressed only as one member's
-	// position within a prop's full tally.
+	// ListVotes returns every vote on one prop.
 	ListVotes(ctx context.Context, topicID, propID string) ([]*v1.VoteSigned, error)
+
+	// ListMemberVotes returns the caller's current votes in one topic, one
+	// per prop. Empty if the caller has not voted. NotFound if the topic
+	// does not exist.
+	ListMemberVotes(ctx context.Context, topicID, callerID string) ([]*v1.VoteSigned, error)
 
 	// CreatePublication persists a new publication; the record is fully
 	// minted, its ids already normalized and resolved through the provider

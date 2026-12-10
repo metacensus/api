@@ -233,6 +233,19 @@ func (s *Store) ListVotes(_ context.Context, topicID, propID string) ([]*v1.Vote
 	return out, nil
 }
 
+func (s *Store) ListMemberVotes(_ context.Context, topicID, callerID string) ([]*v1.VoteSigned, error) {
+	if _, ok := s.topics[topicID]; !ok {
+		return nil, store.NotFound
+	}
+	var out []*v1.VoteSigned
+	for _, votes := range s.votes[topicID] {
+		if vote := votes[callerID]; vote != nil {
+			out = append(out, clone(vote))
+		}
+	}
+	return out, nil
+}
+
 func (s *Store) CreatePublication(_ context.Context, record *v1.Publication) error {
 	if _, err := store.ParseID(store.PublicationID, record.GetId()); err != nil {
 		return err

@@ -54,6 +54,18 @@ func (h *Handlers) ListVotes(ctx context.Context, req *v1.VoteListRequest) (*v1.
 	return &v1.VoteList{Items: votes}, nil
 }
 
+func (h *Handlers) ListMemberVotes(ctx context.Context, req *v1.MemberVoteListRequest) (*v1.VoteList, error) {
+	id, cerr := h.caller(ctx)
+	if cerr != nil {
+		return nil, cerr
+	}
+	votes, err := h.store.ListMemberVotes(ctx, req.GetTopicId(), id)
+	if err != nil {
+		return nil, mapErr(err)
+	}
+	return &v1.VoteList{Items: votes}, nil
+}
+
 // SetVote records the caller's position on one prop. A vote carries no id — it
 // is keyed by (prop, user) — so the server mints only recorded. The vote's
 // user_id must be the session caller (re-checked in the store, which also binds

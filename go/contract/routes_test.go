@@ -333,7 +333,8 @@ func requestMessage(t *testing.T, r routes.Route) protoreflect.MessageDescriptor
 // recordAliases names the record a caller-scoped resource stands for: GET
 // /self is the caller's own User, so it answers with UserSigned.
 var recordAliases = map[string]string{
-	"Self": "User",
+	"Self":       "User",
+	"MemberVote": "Vote",
 }
 
 var rpcName = regexp.MustCompile(`^([A-Z][a-z]+)([A-Z][a-zA-Z0-9]*)$`)
@@ -378,6 +379,9 @@ func TestMessageNameProblem(t *testing.T) {
 		{"GetProp", "PropGetRequest", "PropSigned", true},
 		{"GetMember", "MemberGetRequest", "Member", true},
 		{"GetSelf", "SelfGetRequest", "UserSigned", true},
+		{"ListMemberVotes", "MemberVoteListRequest", "VoteList", true},
+		{"ListMemberVotes", "VoteListRequest", "VoteList", false},
+		{"ListMemberVotes", "MemberVoteListRequest", "MemberVoteList", false},
 		{"CreateProp", "CreatePropRequest", "PropSigned", false},
 		{"CreateProp", "PropCreateRequest", "Prop", true},
 		{"CreateProp", "PropCreateRequest", "PropCreateResponse", false},

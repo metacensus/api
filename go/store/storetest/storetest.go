@@ -114,6 +114,7 @@ var suite = map[string][]storeCase{
 	"ListProps":         listPropsCases,
 	"SetVote":           setVoteCases,
 	"ListVotes":         listVotesCases,
+	"ListMemberVotes":   listMemberVotesCases,
 	"CreatePublication": createPublicationCases,
 	"GetPublication":    getPublicationCases,
 	"FindPublication":   findPublicationCases,

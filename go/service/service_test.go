@@ -4,6 +4,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -251,6 +252,32 @@ func TestJourney(t *testing.T) {
 	decode(t, c.do("GET", "/topic/"+topicID+"/prop/"+propID+"/vote", nil), &votes)
 	if len(votes.GetItems()) != 1 || votes.GetItems()[0].GetContent().GetUserId() != id {
 		t.Fatalf("vote not read back: %+v", &votes)
+	}
+
+	var mine v1.VoteList
+	decode(t, c.do("GET", "/topic/"+topicID+"/self/vote", nil), &mine)
+	if len(mine.Items) != 1 || !proto.Equal(mine.Items[0], &voteRec) {
+		t.Fatalf("caller votes = %v, want only %v", &mine, &voteRec)
+	}
+}
+
+func TestListMemberVotes(t *testing.T) {
+	c := signedUpWith(t, Config{})
+	path := "/topic/" + c.topic() + "/self/vote"
+	rec := c.do("GET", path, nil)
+	var body struct{ Items []json.RawMessage }
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &body) != nil || body.Items == nil || len(body.Items) != 0 {
+		t.Fatalf("empty topic: status %d, body %s", rec.Code, rec.Body)
+	}
+	if rec := c.do("GET", path+"?userId="+store.NewID(store.UserID), nil); rec.Code != http.StatusBadRequest {
+		t.Fatalf("caller override: status %d, want 400", rec.Code)
+	}
+	if rec := c.do("GET", "/topic/"+store.NewID(store.TopicID)+"/self/vote", nil); rec.Code != http.StatusNotFound {
+		t.Fatalf("unknown topic: status %d, want 404", rec.Code)
+	}
+	c.token = ""
+	if rec := c.do("GET", path, nil); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("no session: status %d, want 401", rec.Code)
 	}
 }
 

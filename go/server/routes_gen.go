@@ -284,6 +284,8 @@ type PropRoutes interface {
 	CreateProp(context.Context, *v1.PropCreateRequest) (*v1.PropSigned, error)
 	// GET /topic/{topicId}/prop/{propId}/vote
 	ListVotes(context.Context, *v1.VoteListRequest) (*v1.VoteList, error)
+	// GET /topic/{topicId}/self/vote
+	ListMemberVotes(context.Context, *v1.MemberVoteListRequest) (*v1.VoteList, error)
 	// POST /topic/{topicId}/prop/{propId}/vote
 	SetVote(context.Context, *v1.VoteSetRequest) (*v1.VoteSigned, error)
 }
@@ -306,6 +308,10 @@ func (UnimplementedPropRoutes) CreateProp(context.Context, *v1.PropCreateRequest
 
 func (UnimplementedPropRoutes) ListVotes(context.Context, *v1.VoteListRequest) (*v1.VoteList, error) {
 	return nil, errNotImplemented("PropRoutes.ListVotes")
+}
+
+func (UnimplementedPropRoutes) ListMemberVotes(context.Context, *v1.MemberVoteListRequest) (*v1.VoteList, error) {
+	return nil, errNotImplemented("PropRoutes.ListMemberVotes")
 }
 
 func (UnimplementedPropRoutes) SetVote(context.Context, *v1.VoteSetRequest) (*v1.VoteSigned, error) {
@@ -403,6 +409,20 @@ func RegisterPropRoutes(mux Mux, rt *Runtime, impl PropRoutes) {
 			return
 		}
 		resp, err := impl.ListVotes(r.Context(), req)
+		rt.respond(w, resp, err)
+	}))
+	mux.Method("GET", rt.Prefix+"/topic/{topicId}/self/vote", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		req := new(v1.MemberVoteListRequest)
+		var err error
+		if err := rt.bindQuery(r, req, nil); err != nil {
+			rt.writeError(w, err)
+			return
+		}
+		if req.TopicId, err = rt.pathParam(r, "topicId", req.TopicId); err != nil {
+			rt.writeError(w, err)
+			return
+		}
+		resp, err := impl.ListMemberVotes(r.Context(), req)
 		rt.respond(w, resp, err)
 	}))
 	mux.Method("POST", rt.Prefix+"/topic/{topicId}/prop/{propId}/vote", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

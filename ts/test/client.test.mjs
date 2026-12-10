@@ -53,6 +53,9 @@ test("a vote envelope has no id, in either shape", async () => {
 
   const signed = await c.listVotesSigned({ topicId: "t1", propId: "p1" });
   assert.deepEqual(signed, items);
+
+  assert.deepEqual(await c.listMemberVotes({ topicId: "t1" }), flat);
+  assert.deepEqual(await c.listMemberVotesSigned({ topicId: "t1" }), items);
 });
 
 test("a Member is already flat and has no signed variant", () => {

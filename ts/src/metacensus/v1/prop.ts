@@ -147,7 +147,10 @@ export interface VoteListRequest {
   propId: string;
 }
 
-/** The only way to read a prop's votes. */
+export interface MemberVoteListRequest {
+  topicId: string;
+}
+
 export interface VoteList {
   items: VoteSigned[];
 }

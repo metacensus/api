@@ -94,9 +94,33 @@ var listVotesCases = []storeCase{
 	{
 		name:    "lists exactly the votes on the prop",
 		promise: "ListVotes returns every vote on one prop",
-		given:   []step{adaEnrolled, bobEnrolled, adasTopicAndPropExist, adaVoted, bobVoted, adaVotedElsewhere},
+		given:   []step{adaEnrolled, bobEnrolled, adasTopicAndPropExist, adaVoted, bobVoted, adaVotedOnSecondProp},
 		call:    listVotes,
 		then:    []step{listsAdasAndBobsVotesOnly},
+	},
+}
+
+var listMemberVotesCases = []storeCase{
+	{
+		name:    "unknown topic",
+		promise: "NotFound if the topic does not exist",
+		given:   []step{adaEnrolled, adaDraftsTopic},
+		call:    listMemberVotes,
+		want:    store.NotFound,
+	},
+	{
+		name:    "only another voter has voted",
+		promise: "Empty if the caller has not voted",
+		given:   []step{adaEnrolled, bobEnrolled, adasTopicAndPropExist, bobVoted},
+		call:    listMemberVotes,
+		then:    []step{noMemberVotes},
+	},
+	{
+		name:    "only the caller's current votes in this topic",
+		promise: "ListMemberVotes returns the caller's current votes in one topic, one per prop",
+		given:   []step{adaEnrolled, bobEnrolled, adasTopicAndPropExist, adaVoted, bobVoted, adaVotedOnSecondProp, adaVotedInOtherTopic, adaChangedVote},
+		call:    listMemberVotes,
+		then:    []step{listsAdasCurrentVotesOnly},
 	},
 }
 
@@ -142,12 +166,29 @@ func bobVoted(sc *scene) {
 	sc.must(sc.s.SetVote(sc.ctx, sc.bob.user.GetId(), sc.otherVote), "record Bob's vote")
 }
 
-// adaVotedElsewhere votes on a second prop, which listing the first must not
-// return.
-func adaVotedElsewhere(sc *scene) {
+func adaVotedOnSecondProp(sc *scene) {
 	adasSecondPropExists(sc)
-	elsewhere := sc.voteBy(sc.ada, aVote(sc.secondProp, sc.ada, v1.Vote_Abstain))
-	sc.must(sc.s.SetVote(sc.ctx, sc.ada.user.GetId(), elsewhere), "record Ada's vote on her second prop")
+	sc.secondVote = sc.voteBy(sc.ada, aVote(sc.secondProp, sc.ada, v1.Vote_Abstain))
+	sc.must(sc.s.SetVote(sc.ctx, sc.ada.user.GetId(), sc.secondVote), "record Ada's vote on her second prop")
+}
+
+func adaVotedInOtherTopic(sc *scene) {
+	adasOtherTopicExists(sc)
+	prop := sc.propBy(sc.ada, aPropIn(sc.otherTopic))
+	sc.must(sc.s.CreateProp(sc.ctx, sc.ada.user.GetId(), prop), "create prop in other topic")
+	vote := sc.voteBy(sc.ada, aVote(prop, sc.ada, v1.Vote_Against))
+	sc.must(sc.s.SetVote(sc.ctx, sc.ada.user.GetId(), vote), "record Ada's vote in other topic")
+}
+
+func adaChangedVote(sc *scene) {
+	adaDraftsVoteAgainst(sc)
+	sc.must(adaSubmitsVote(sc), "replace Ada's vote")
+}
+
+func listMemberVotes(sc *scene) error {
+	list, err := sc.s.ListMemberVotes(sc.ctx, sc.topic.GetId(), sc.ada.user.GetId())
+	sc.gotList = messages(list)
+	return err
 }
 
 func voteAltered(sc *scene) { sc.vote.Content.Explanation += " (altered)" }
@@ -164,6 +205,12 @@ func listVotes(sc *scene) error {
 	list, err := sc.s.ListVotes(sc.ctx, sc.storedTopic.GetId(), sc.storedProp.GetId())
 	sc.gotList = messages(list)
 	return err
+}
+
+func noMemberVotes(sc *scene) { assertExactly(sc, sc.gotList) }
+
+func listsAdasCurrentVotesOnly(sc *scene) {
+	assertExactly(sc, sc.gotList, sc.vote, sc.secondVote)
 }
 
 func listsAdasAndBobsVotesOnly(sc *scene) {

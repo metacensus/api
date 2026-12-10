@@ -29,6 +29,11 @@ service PropRoutes {
     option (google.api.http) = {get: "/topic/{topic_id}/prop/{prop_id}/vote"};
   }
 
+  // The session identifies the voter. Each prop contributes at most one vote.
+  rpc ListMemberVotes(MemberVoteListRequest) returns (VoteList) {
+    option (google.api.http) = {get: "/topic/{topic_id}/self/vote"};
+  }
+
   rpc SetVote(VoteSetRequest) returns (VoteSigned) {
     option (google.api.http) = {
       post: "/topic/{topic_id}/prop/{prop_id}/vote"
@@ -171,7 +176,10 @@ message VoteListRequest {
   string prop_id = 2;
 }
 
-// The only way to read a prop's votes.
+message MemberVoteListRequest {
+  string topic_id = 1;
+}
+
 message VoteList {
   repeated VoteSigned items = 1;
 }
